@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giáo trình NVDLA Nhóm 8</title>
+<style>
+:root{--fg:#111;--mut:#444;--line:#9a9a9a;--soft:#f2f2f2;--nhan:#0b3d91;color-scheme:light only}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+*{box-sizing:border-box}
+html,body{background:#fff !important;color:#111}
+body{margin:0;color:var(--fg);font:15px/1.5 Cambria,"Times New Roman",Georgia,serif}
+.trang{max-width:210mm;margin:0 auto;padding:14mm 15mm;border-bottom:1px solid #ddd}
+h1,h2,h3{font-family:Cambria,"Times New Roman",serif;color:var(--nhan)}
+h2{font-size:19px;margin:0 0 10px;padding-bottom:4px;border-bottom:1.5px solid var(--nhan)}
+h3{font-size:15.5px;margin:16px 0 6px}
+p{margin:6px 0;text-align:justify}
+ul,ol{margin:6px 0;padding-left:1.5em}
+li{margin:2px 0}
+a{color:var(--nhan)}
+code{font-family:Consolas,"Courier New",monospace;font-size:.86em;background:var(--soft);border:1px solid #e2e2e2;padding:0 2px;overflow-wrap:anywhere}
+th code,td code{background:none;border:none;padding:0}
+pre{font-family:Consolas,"Courier New",monospace;font-size:12.5px;background:#f6f8fc;border:.6px solid #c9d3e6;border-left:3px solid var(--nhan);padding:6px 10px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 2px;font-variant-numeric:tabular-nums;border:.6px solid var(--nhan)}
+th,td{text-align:left;padding:3px 6px;border:.6px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--nhan);color:#fff;border-color:var(--nhan)}
+td{border-color:#8fa3c4}
+.nw{white-space:nowrap}
+td.s,th.s{text-align:right;white-space:nowrap}
+tr{break-inside:avoid}
+.ghi{color:var(--mut);font-size:13px}
+.hop{border:.6px solid var(--nhan);border-left:3px solid var(--nhan);padding:6px 10px;margin:10px 0}
+.luu{border:.6px solid #8a6d00;border-left:3px solid #8a6d00;background:#fffdf3;padding:6px 10px;margin:10px 0}
+.luu b.t,.hop b.t{display:block;margin-bottom:2px}
+.luu b.t{color:#6b5400}.hop b.t{color:var(--nhan)}
+.fig{margin:10px 0 2px;break-inside:avoid}
+.fig svg{width:100%;height:auto;display:block}
+.fig img{max-width:100%;height:auto;display:block;margin:0 auto;border:.6px solid #ccc}
+.cap{font-size:13px;text-align:center;margin:3px 0 12px;font-style:italic}
+.cap b{font-style:normal;color:var(--nhan)}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.buoc{counter-reset:b;list-style:none;padding-left:0}
+.buoc>li{counter-increment:b;position:relative;padding-left:34px;margin:8px 0}
+.buoc>li::before{content:counter(b);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--nhan);color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;text-align:center;line-height:24px}
+.dau{border-top:2px solid var(--nhan);border-bottom:2px solid var(--nhan);padding:12px 0;margin:6px 0 10px;text-align:center}
+.dau h1{margin:0;font-size:25px}
+.dau .phu{font-size:15px;color:var(--mut);margin-top:4px}
+.ml{columns:2;column-gap:28px;font-size:14px;padding-left:1.2em}
+.ml ul{padding-left:1.1em;margin:0}
+.ml>li{break-inside:avoid}
+details{border:.6px solid #c9d3e6;padding:4px 10px;margin:6px 0}
+summary{cursor:pointer;color:var(--nhan);font-weight:600}
+.tick{list-style:none;padding-left:0}.tick li::before{content:"\2610  ";color:var(--nhan)}
+svg .bt{font:600 14px "Segoe UI",Arial,sans-serif;text-anchor:middle;fill:#111}
+svg .bs{font:11.5px "Segoe UI",Arial,sans-serif;text-anchor:middle;fill:#444}
+svg .lb{font:600 12px "Segoe UI",Arial,sans-serif;fill:#0b3d91;paint-order:stroke;stroke:#fff;stroke-width:4px}
+svg .lg{font:12px "Segoe UI",Arial,sans-serif;fill:#555;paint-order:stroke;stroke:#fff;stroke-width:4px}
+svg .so{font:700 12px "Segoe UI",Arial,sans-serif;fill:#fff;text-anchor:middle}
+svg .rg{font:600 13px "Segoe UI",Arial,sans-serif;fill:#0b3d91}
+svg .mo{font:11px Consolas,monospace;fill:#333}
+@media print{
+ body{font-size:10.5pt}
+ .trang{max-width:none;margin:0;padding:0;border:none}
+ h2{margin-top:14pt;break-after:avoid}
+ h3{break-after:avoid}
+ .fig,.hop,.luu,pre{break-inside:avoid}
+ details{border:none}details>*{display:block}
+}
+@media (max-width:720px){.trang{padding:16px}.hai{grid-template-columns:1fr}.ml{columns:1}.tw{overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<div class="trang">
+<div class="dau">
+ <h1>GIÁO TRÌNH TRAINING NVDLA TRÊN PYNQ-Z2</h1>
+ <div class="phu">Nhóm 8 — “Xây dựng kiến trúc AI SoC sử dụng IP NVDLA Accelerator” · GVHD: Huỳnh Nhựt Hải</div>
+ <div class="phu">Dành cho sinh viên mới vào nhóm · Phiên bản 2026-11-19 (HDMI 1080p60, Vitis bare-metal)</div>
+</div>
+
+<div class="hop"><b class="t">Đọc tài liệu này thế nào</b>
+<b>Phần 1</b> (lý thuyết) đọc trước, khoảng 2 giờ. <b>Phần 2</b> (lab) làm trên máy có Vivado/Vitis 2026.1 và board PYNQ-Z2, khoảng 1 buổi.
+Mỗi phần có câu hỏi kiểm tra ở cuối (mục 2.6). Tài liệu kèm theo:
+<a href="../Reports/BAO_CAO_THIET_KE_NHOM_8.html">Báo cáo thiết kế Nhóm 8</a> ·
+<a href="../Reports/BAO_CAO_THIET_KE_NHOM_8.html#m3">Báo cáo thiết kế Nhóm 8, mục 3 (sơ đồ khối)</a>.
+Mọi đường dẫn file trong tài liệu tính từ thư mục gốc dự án <code>NVDLA/</code>.</div>
+
+<h2>Mục lục</h2>
+<ol class="ml">
+<li><a href="#p1">Phần 1 — Nền tảng lý thuyết và IP</a>
+ <ul><li><a href="#s11">1.1 NVDLA là gì</a></li><li><a href="#s12">1.2 Các khối bên trong</a></li><li><a href="#s13">1.3 Luồng dữ liệu một lớp conv</a></li>
+ <li><a href="#s14">1.4 nv_small và bản thu nhỏ rtl_all_2</a></li><li><a href="#s15">1.5 Giao tiếp: CSB/APB, AXI, ngắt</a></li>
+ <li><a href="#s16">1.6 Phần mềm: compiler → trace</a></li><li><a href="#s17">1.7 Dùng IP trong block design</a></li></ul></li>
+<li><a href="#p2">Phần 2 — Lab HDMI IN → NVDLA → HDMI OUT</a>
+ <ul><li><a href="#s21">2.1 Chuẩn bị phần cứng</a></li><li><a href="#s22">2.2 Vivado: BD, bitstream, XSA</a></li><li><a href="#s23">2.3 Vitis: build, nạp, BOOT.BIN</a></li>
+ <li><a href="#s24">2.4 Chạy và đọc OSD</a></li><li><a href="#s25">2.5 Lỗi thường gặp</a></li><li><a href="#s26">2.6 Bài tập và câu hỏi</a></li></ul></li>
+</ol>
+
+<h3>Hệ thống nhìn một lần</h3>
+<p>Laptop xuất hình qua HDMI vào board. Phần PL (FPGA) nhận video, ghi vào DDR. CPU Cortex-A9 lấy một khung, thu nhỏ thành ảnh 320×160,
+giao cho NVDLA chạy mạng Tiny-YOLOv2. CPU giải mã kết quả, vẽ khung + nhãn lên khung hình. PL phát khung hình ra màn hình qua HDMI OUT ở 1080p60.</p>
+<table>
+<tr><th>Hạng mục</th><th>Giá trị hiện tại (2026-11-19)</th></tr>
+<tr><td>Board / chip</td><td>PYNQ-Z2, Zynq-7020 <code>xc7z020clg400-1</code> (PS: 2× Cortex-A9 + DDR 512 MB; PL: 53.200 LUT)</td></tr>
+<tr><td>Bộ tăng tốc</td><td>NVDLA <b>nv_small</b> thu nhỏ (<code>rtl_all_2</code>), 71,43 MHz, 64 MAC INT8</td></tr>
+<tr><td>Video</td><td>HDMI IN → VDMA (5 bộ đệm) → HDMI OUT, <b>1920×1080 @ 60 Hz</b>, ~54–60 khung/s</td></tr>
+<tr><td>Mô hình</td><td>Tiny-YOLOv2 <b>VOC</b> (20 lớp) và <b>COCO</b> (80 lớp), đầu vào 320×160, INT8; hiển thị 3 nhãn: person / car / dog</td></tr>
+<tr><td>Phần mềm</td><td>Vitis 2026.1 bare-metal (standalone), không Linux. NVDLA chạy bằng <b>phát lại trace thanh ghi</b></td></tr>
+<tr><td>Hiệu năng</td><td>NVDLA ~308–337 ms/lần (VOC), 240–270 ms (COCO), ~3 lần/s; video không bị chậm theo NVDLA</td></tr>
+<tr><td>Tài nguyên PL (sau impl)</td><td>LUT 45.866 (86,2%) · FF 53,2% · BRAM 64,6% · DSP 81</td></tr>
+</table>
+</div>
+
+<!-- ======================= PHAN 1 ======================= -->
+<div class="trang" id="p1">
+<h2>Phần 1 — Nền tảng lý thuyết và IP</h2>
+
+<h3 id="s11">1.1 NVDLA là gì</h3>
+<p><b>NVDLA</b> (NVIDIA Deep Learning Accelerator) là bộ tăng tốc suy luận mạng nơ-ron tích chập (CNN) do NVIDIA công bố mã nguồn mở (RTL Verilog + phần mềm).
+Nó <b>không phải CPU</b>: không tự chạy chương trình. CPU phải ghi hàng nghìn thanh ghi cấu hình cho từng lớp (kích thước, địa chỉ dữ liệu, kiểu kích hoạt…),
+bật “chạy”, rồi chờ ngắt báo xong. Dữ liệu (ảnh, trọng số, kết quả) nằm trong DDR; NVDLA tự đọc/ghi DDR bằng DMA của nó.</p>
+<div class="hai">
+<div><b>NVDLA làm tốt</b><ul><li>Tích chập (conv) INT8 — phần nặng nhất của CNN</li><li>Bias, BatchNorm đã gộp, ReLU / leaky ReLU</li><li>Max pooling</li></ul></div>
+<div><b>CPU vẫn phải làm</b><ul><li>Lấy ảnh, thu nhỏ, lượng tử về INT8</li><li>Ghi thanh ghi, chờ ngắt</li><li>Giải mã đầu ra YOLO, NMS, vẽ khung</li></ul></div>
+</div>
+<p>Có hai cấu hình chuẩn: <b>nv_full</b> (2048 MAC, nhiều tính năng, quá lớn cho FPGA nhỏ) và <b>nv_small</b> (64 MAC INT8, CBUF 128 KB). Dự án dùng <b>nv_small</b>.</p>
+
+<h3 id="s12">1.2 Các khối bên trong và vai trò</h3>
+<table>
+<tr><th class="nw">Khối</th><th>Tên đầy đủ</th><th>Vai trò (nói đơn giản)</th><th>Trong dự án</th></tr>
+<tr><td><b>CSB</b></td><td>Configuration Space Bus</td><td>“Bus thanh ghi”: CPU ghi/đọc cấu hình mọi khối qua đây. <code>csb_master</code> chia địa chỉ tới từng khối. Khối <b>GLB</b> gom ngắt.</td><td>Giữ</td></tr>
+<tr><td><b>MCIF</b></td><td>Memory Client Interface</td><td>“Cửa ra DDR”: gom yêu cầu đọc/ghi của mọi DMA bên trong thành một cổng AXI (DBB) 64 bit.</td><td>Giữ</td></tr>
+<tr><td><b>BDMA</b></td><td>Bridge DMA</td><td>Chép khối bộ nhớ (DDR ↔ SRAM riêng).</td><td>nv_small không có</td></tr>
+<tr><td><b>CDMA</b></td><td>Convolution DMA</td><td>Đọc <b>feature</b> (dữ liệu vào) và <b>weight</b> từ DDR qua MCIF, ghi vào CBUF.</td><td>Chỉ giữ chế độ feature (DC) + weight thường</td></tr>
+<tr><td><b>CBUF</b></td><td>Convolution Buffer</td><td>SRAM đệm trên chip 128 KB (32 bank × 4 KB) chứa feature + weight cho một lớp (hoặc một phần lớp).</td><td>Giữ đủ 32 bank</td></tr>
+<tr><td><b>CSC</b></td><td>Convolution Sequence Controller</td><td>Đọc CBUF theo đúng thứ tự, cắt thành “atomic” (gói nhỏ) data + weight đưa sang CMAC.</td><td>Giữ</td></tr>
+<tr><td><b>CMAC</b></td><td>Convolution MAC</td><td>Mảng nhân-cộng: nv_small = 8 kernel × 8 kênh = 64 phép nhân INT8 mỗi nhịp.</td><td>Nhân chuyển sang DSP48</td></tr>
+<tr><td><b>CACC</b></td><td>Convolution Accumulator</td><td>Cộng dồn tổng riêng phần (nhiều kênh/nhiều lần) thành kết quả conv đầy đủ.</td><td>Giữ</td></tr>
+<tr><td><b>SDP</b></td><td>Single Data Point</td><td>Xử lý từng điểm sau conv: + bias, × scale, ReLU/PReLU (leaky), đổi về INT8, ghi DDR.</td><td>Bỏ MRDMA/NRDMA, giữ BRDMA + PReLU</td></tr>
+<tr><td><b>PDP</b></td><td>Planar Data Processor</td><td>Pooling trên mặt phẳng (max/avg/min).</td><td>Chỉ max</td></tr>
+<tr><td><b>CDP</b></td><td>Channel Data Processor</td><td>LRN (chuẩn hoá theo kênh) — mạng cũ kiểu AlexNet mới dùng.</td><td>Thay bằng stub</td></tr>
+</table>
+<div class="luu"><b class="t">Lưu ý</b>Bốn khối CDMA → CBUF → CSC → CMAC → CACC gọi chung là <b>lõi convolution</b>. SDP nối thẳng sau CACC (“on-the-fly”),
+nên conv + bias + leaky ReLU của một lớp chạy liền một mạch, không phải ghi DDR ở giữa.</div>
+
+<h3 id="s13">1.3 Luồng dữ liệu của một lớp conv</h3>
+<div class="fig">
+<svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="So do khoi NVDLA va luong du lieu mot lop conv">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#111"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#0b3d91"/></marker></defs>
+<rect width="900" height="470" fill="#fff"/>
+<rect x="150" y="125" width="740" height="335" fill="none" stroke="#0b3d91" stroke-dasharray="6 4" rx="8"/>
+<text x="880" y="145" class="rg" text-anchor="end">NVDLA nv_small (rtl_all_2)</text>
+<!-- hang dieu khien -->
+<rect x="20" y="20" width="110" height="46" fill="#f2f2f2" stroke="#222"/><text x="75" y="40" class="bt">CPU A9</text><text x="75" y="57" class="bs">app bare-metal</text>
+<rect x="190" y="20" width="140" height="46" fill="#e8eef8" stroke="#0b3d91"/><text x="260" y="40" class="bt">CSB master</text><text x="260" y="57" class="bs">chia thanh ghi</text>
+<line x1="130" y1="43" x2="188" y2="43" stroke="#0b3d91" stroke-width="2" marker-end="url(#m2)"/><text x="159" y="36" class="lb" text-anchor="middle">APB</text>
+<rect x="370" y="20" width="140" height="46" fill="#e8eef8" stroke="#0b3d91"/><text x="440" y="40" class="bt">GLB</text><text x="440" y="57" class="bs">gom ngắt → dla_intr</text>
+<path d="M440,66 V84 H75 V69" fill="none" stroke="#0b3d91" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m2)"/>
+<text x="160" y="99" class="lg" text-anchor="middle">dla_intr → GIC 61</text>
+<rect x="560" y="20" width="140" height="46" fill="#fafafa" stroke="#aaa" stroke-dasharray="4 3"/><text x="630" y="40" class="bt" style="fill:#888">CDP</text><text x="630" y="57" class="bs">stub (bị cắt)</text>
+<rect x="730" y="20" width="150" height="46" fill="#fafafa" stroke="#aaa" stroke-dasharray="4 3"/><text x="805" y="40" class="bt" style="fill:#888">BDMA</text><text x="805" y="57" class="bs">nv_small không có</text>
+<path d="M260,66 V108 H860" fill="none" stroke="#0b3d91" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="560" y="102" class="lb" text-anchor="middle">thanh ghi cấu hình (CSB) tới từng khối bên dưới</text>
+<!-- DDR + MCIF -->
+<rect x="20" y="160" width="110" height="280" fill="#f2f2f2" stroke="#222"/><text x="75" y="285" class="bt">DDR</text><text x="75" y="303" class="bs">(của PS)</text>
+<text x="75" y="321" class="bs">ảnh, weight,</text><text x="75" y="337" class="bs">kết quả</text>
+<rect x="170" y="160" width="90" height="280" fill="#e8eef8" stroke="#0b3d91"/><text x="215" y="295" class="bt">MCIF</text><text x="215" y="313" class="bs">cổng DDR</text>
+<line x1="132" y1="300" x2="168" y2="300" stroke="#111" stroke-width="2.5"/><text x="150" y="292" class="lb" text-anchor="middle">AXI</text>
+<!-- loi conv -->
+<g>
+<rect x="300" y="160" width="100" height="60" fill="#fff" stroke="#222"/><text x="350" y="185" class="bt">CDMA</text><text x="350" y="203" class="bs">đọc data+weight</text>
+<rect x="430" y="160" width="100" height="60" fill="#fff" stroke="#222"/><text x="480" y="185" class="bt">CBUF</text><text x="480" y="203" class="bs">128 KB SRAM</text>
+<rect x="560" y="160" width="100" height="60" fill="#fff" stroke="#222"/><text x="610" y="185" class="bt">CSC</text><text x="610" y="203" class="bs">xếp atomic</text>
+<rect x="690" y="160" width="80" height="60" fill="#fff" stroke="#222"/><text x="730" y="185" class="bt">CMAC</text><text x="730" y="203" class="bs">64 MAC</text>
+<rect x="790" y="160" width="90" height="60" fill="#fff" stroke="#222"/><text x="835" y="185" class="bt">CACC</text><text x="835" y="203" class="bs">cộng dồn</text>
+<rect x="790" y="280" width="90" height="70" fill="#fff" stroke="#222"/><text x="835" y="305" class="bt">SDP</text><text x="835" y="322" class="bs">bias, leaky,</text><text x="835" y="337" class="bs">→ INT8</text>
+<rect x="560" y="380" width="120" height="56" fill="#fff" stroke="#222"/><text x="620" y="403" class="bt">PDP</text><text x="620" y="420" class="bs">max pooling</text>
+</g>
+<line x1="262" y1="190" x2="298" y2="190" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<line x1="400" y1="190" x2="428" y2="190" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<line x1="530" y1="190" x2="558" y2="190" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<line x1="660" y1="190" x2="688" y2="190" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<line x1="770" y1="190" x2="788" y2="190" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<line x1="835" y1="220" x2="835" y2="278" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<line x1="790" y1="315" x2="262" y2="315" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<line x1="262" y1="400" x2="558" y2="400" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<line x1="560" y1="422" x2="264" y2="422" stroke="#111" stroke-width="2" marker-end="url(#m1)"/>
+<!-- so buoc -->
+<g><circle cx="280" cy="176" r="10" fill="#0b3d91"/><text x="280" y="180" class="so">1</text>
+<circle cx="414" cy="176" r="10" fill="#0b3d91"/><text x="414" y="180" class="so">2</text>
+<circle cx="544" cy="176" r="10" fill="#0b3d91"/><text x="544" y="180" class="so">3</text>
+<circle cx="674" cy="176" r="10" fill="#0b3d91"/><text x="674" y="180" class="so">4</text>
+<circle cx="851" cy="249" r="10" fill="#0b3d91"/><text x="851" y="253" class="so">5</text>
+<circle cx="520" cy="300" r="10" fill="#0b3d91"/><text x="520" y="304" class="so">6</text>
+<circle cx="410" cy="386" r="10" fill="#0b3d91"/><text x="410" y="390" class="so">7</text></g>
+<text x="520" y="337" class="lg" text-anchor="middle">ghi kết quả lớp conv (INT8) ra DDR</text>
+<text x="410" y="446" class="lg" text-anchor="middle">PDP đọc lại, pooling, ghi DDR</text>
+</svg></div>
+<p class="cap"><b>Hình 1.</b> Các khối NVDLA và đường đi của dữ liệu khi chạy một lớp conv (+ maxpool). Nét đứt xanh = cấu hình/ngắt; nét đen = dữ liệu.</p>
+<p><b>Trước khi chạy (cấu hình):</b> CPU ghi thanh ghi của CDMA, CSC, CMAC, CACC, SDP (địa chỉ feature/weight/đầu ra, kích thước W×H×C, số kernel, stride, pad, kiểu kích hoạt), rồi ghi bit <i>enable</i>. Sau đó dữ liệu đi theo các số trên Hình 1:</p>
+<ol class="buoc">
+<li><b>Nạp dữ liệu:</b> CDMA gửi yêu cầu đọc qua MCIF → AXI → DDR, lấy feature + weight.</li>
+<li><b>Đệm:</b> CDMA ghi feature + weight vào CBUF.</li>
+<li><b>Sắp xếp:</b> CSC đọc CBUF, chia thành gói 8 kênh (atomic).</li>
+<li><b>Nhân-cộng:</b> CSC đưa cùng lúc data + weight sang CMAC; CMAC tính 8 kernel × 8 kênh mỗi nhịp; CACC cộng dồn đủ mọi kênh và mọi vị trí kernel (3×3).</li>
+<li><b>Hậu xử lý:</b> CACC đẩy kết quả 32 bit sang SDP: + bias, × hệ số, leaky ReLU (PReLU, hệ số 0,1), cắt về INT8.</li>
+<li><b>Ghi ra:</b> SDP ghi feature map đầu ra về DDR qua MCIF.</li>
+<li><b>Pooling:</b> nếu có maxpool, PDP đọc lại feature map đó, lấy max 2×2, ghi DDR. Xong: GLB bật ngắt, CPU xoá ngắt và chuyển sang lớp sau.</li>
+</ol>
+<div class="hop"><b class="t">Ví dụ cụ thể: Tiny-YOLOv2 VOC trên NVDLA</b>
+Đầu vào 320×160×3 (INT8). 9 lớp conv 3×3 (lớp cuối 1×1) + 6 maxpool → NVDLA chạy <b>15 “lớp phần cứng”</b>.
+Đầu ra lưới <b>10×5</b>, mỗi ô 5 anchor × (5 + 20 lớp) = 125 kênh (COCO: 5 × 85 = 425 kênh).
+Hai lớp 1024 kênh chiếm phần lớn phép tính. Giới hạn của compiler: lớp 1024 kênh phải nằm trọn trong CBUF → lưới tối đa ~56 ô → chọn 320×160.</div>
+
+<h3 id="s14">1.4 nv_small và bản thu nhỏ <code>rtl_all_2</code></h3>
+<p>RTL nv_small gốc (252 file, top <code>NV_nvdla_wrapper</code>) tổng hợp ra <b>76.986 LUT = 145%</b> xc7z020 → không vừa chip.
+Nhóm đã cắt các phần mà Tiny-YOLOv2 không dùng, <b>sau khi đọc loadable thật</b> để biết lớp nào dùng chức năng nào.
+Mọi thay đổi bọc trong <code>`ifndef NVDLA_ASIC</code>: bản FPGA thu nhỏ, định nghĩa <code>NVDLA_ASIC</code> thì giữ nguyên bản gốc.
+Chi tiết: <code>src_v01/IP_ACCELERATOR_nvdla_reused/THU_NHO_rtl_all_2.md</code>.</p>
+<table>
+<tr><th>Bước</th><th>Thay đổi</th><th>Vì sao cắt được</th><th class="s">LUT sau bước</th></tr>
+<tr><td>gốc</td><td><code>rtl_all</code></td><td>—</td><td class="s">76.986 (145%)</td></tr>
+<tr><td>A1–A3</td><td>CDP → stub; nhân CMAC → DSP48; tắt bộ đếm hiệu năng</td><td>Mạng không có LRN; DSP còn trống</td><td class="s">55.237</td></tr>
+<tr><td>A4–A5</td><td>Synth <code>AreaOptimized_high</code>; flopram → LUTRAM</td><td>Không đổi chức năng (đã kiểm tương đương 18/18 module)</td><td class="s">49.769</td></tr>
+<tr><td>B1</td><td>CDMA image mode → tie-off</td><td>Đầu vào do A9 chuẩn bị sẵn dạng feature INT8</td><td class="s">46.080</td></tr>
+<tr><td>B2–B3</td><td>SDP MRDMA, NRDMA → tie-off</td><td>SDP luôn nhận on-the-fly từ CACC; leaky lấy hệ số từ thanh ghi</td><td class="s">42.303</td></tr>
+<tr><td>B4</td><td>CDMA cvt → bypass</td><td>cvt luôn là phép đồng nhất (scale 1, offset 0)</td><td class="s">40.496</td></tr>
+<tr><td><b>B5</b></td><td>PDP chỉ max</td><td>Tiny-YOLOv2 chỉ có maxpool</td><td class="s"><b>39.522 (74,3%)</b></td></tr>
+</table>
+<p class="ghi">Giữ lại: CBUF đủ 32 bank (compiler cố định cấu hình nv_small), SDP BRDMA + PReLU, PDP split-width/RDMA/pad bất đối xứng. Hệ quả: loadable có op LRN, avg pool, SDP đọc từ bộ nhớ… sẽ <b>treo hoặc sai</b> trên bản FPGA — đổi mô hình phải kiểm loadable trước.</p>
+<div class="luu"><b class="t">Lưu ý — define bắt buộc</b>Mọi project synth/sim của NVDLA trên FPGA phải có define <code>NV_FPGA_FIFOGEN</code>.
+Thiếu nó, FIFO bất đồng bộ trong <code>csb_master</code> chạy sai và <b>mọi truy cập thanh ghi đều hỏng</b>. Sửa RTL: comment chỉ viết ASCII; sửa <code>rtl_all</code> phải đồng bộ <code>rtl_hier</code>; chép bản gốc vào <code>src_v01/_tam_bo/</code> trước.</div>
+
+<h3 id="s15">1.5 Giao tiếp: CSB/APB, AXI DBB, ngắt</h3>
+<p>Top FPGA của NVDLA là <code>NV_nvdla_wrapper</code>, có 3 nhóm chân. Wrapper mỏng <code>nvdla_axi_wrap</code>
+(<code>src_v01/IP_SYSTEM_nvdla_axi_wrap_custom/rtl_all/nvdla_axi_wrap.v</code>) <b>chỉ nối dây, không có logic</b>, để Vivado nhận ra giao diện chuẩn.</p>
+<table>
+<tr><th>Giao tiếp</th><th>Ở <code>NV_nvdla_wrapper</code></th><th>Sau <code>nvdla_axi_wrap</code></th><th>Nối tới</th></tr>
+<tr><td>Cấu hình (CSB)</td><td>APB slave 32 bit</td><td>APB3 slave</td><td>AXI APB Bridge ← crossbar ← GP0 (CPU)</td></tr>
+<tr><td>Dữ liệu (DBB)</td><td>AXI master, địa chỉ 64 bit, ID 8 bit, data 64 bit, burst ≤ 4</td><td>AXI4: địa chỉ <b>32 bit</b>, ID <b>6 bit</b>, len 8 bit, size = 8 byte, INCR</td><td>Protocol Converter (AXI4→AXI3) → HP0 → DDR</td></tr>
+<tr><td>Ngắt</td><td><code>dla_intr</code> (mức cao)</td><td>giữ nguyên</td><td>IRQ_F2P[0] → GIC ID 61</td></tr>
+</table>
+<p>Vì sao đổi: DDR PYNQ-Z2 nằm dưới 4 GB nên 32 bit địa chỉ là đủ; cổng HP của PS7 chỉ có ID 6 bit; MCIF của nv_small chỉ dùng 4 bit ID thấp.
+Truy cập thanh ghi NVDLA từ CPU: địa chỉ <code>0x4000_0000 + offset</code>, ví dụ đọc <code>HW_VERSION</code> ở offset 0 phải ra <code>0x0030_3031</code>.</p>
+<div class="luu"><b class="t">Lưu ý</b>App hiện tại <b>poll</b> thanh ghi <code>GLB_S_INTR_STATUS</code> thay vì dùng GIC cho NVDLA (đơn giản, đủ nhanh). Ngắt GIC chỉ dùng cho VDMA (62/63) và nút (65).</div>
+
+<h3 id="s16">1.6 Phần mềm: compiler → loadable INT8 → trace thanh ghi</h3>
+<p>Trên Linux, NVDLA dùng driver KMD (kernel) + UMD (user) để đọc file <b>loadable</b> và ghi thanh ghi. Bare-metal không có Linux,
+nên nhóm làm khác: <b>chạy firmware KMD thật trên PC (giả lập), ghi lại mọi lệnh thanh ghi</b> → board chỉ việc <b>phát lại</b> đúng chuỗi lệnh đó.
+Vì địa chỉ weight/đầu vào/đầu ra cố định, chuỗi lệnh luôn đúng; mỗi khung chỉ cần ghi ảnh mới vào địa chỉ đầu vào.</p>
+<div class="fig">
+<svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chuoi phan mem tu mo hinh den board">
+<defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#111"/></marker></defs>
+<rect width="900" height="300" fill="#fff"/>
+<text x="10" y="20" class="rg">A. Trên PC — làm một lần cho mỗi mô hình (Tiny_yolov2/, vitis_baremetal/tools/)</text>
+<g class="r1">
+<rect x="10" y="32" width="130" height="66" fill="#f2f2f2" stroke="#222"/><text x="75" y="55" class="bt">Darknet</text><text x="75" y="72" class="bs">.cfg + .weights</text><text x="75" y="87" class="bs">FP32 (tải sẵn)</text>
+<rect x="160" y="32" width="130" height="66" fill="#fff" stroke="#222"/><text x="225" y="55" class="bt">Caffe</text><text x="225" y="72" class="bs">darknet2caffe</text><text x="225" y="87" class="bs">.prototxt/.caffemodel</text>
+<rect x="310" y="32" width="130" height="66" fill="#fff" stroke="#222"/><text x="375" y="55" class="bt">Calib INT8</text><text x="375" y="72" class="bs">ảnh mẫu → bảng</text><text x="375" y="87" class="bs">scale từng lớp</text>
+<rect x="460" y="32" width="130" height="66" fill="#fff" stroke="#222"/><text x="525" y="55" class="bt">nvdla_compiler</text><text x="525" y="72" class="bs">VM Linux, đã vá</text><text x="525" y="87" class="bs">leaky ReLU</text>
+<rect x="610" y="32" width="130" height="66" fill="#e8eef8" stroke="#0b3d91"/><text x="675" y="55" class="bt">Loadable</text><text x="675" y="72" class="bs">.nvdla (INT8)</text><text x="675" y="87" class="bs">op + weight</text>
+<rect x="760" y="32" width="130" height="66" fill="#e8eef8" stroke="#0b3d91"/><text x="825" y="52" class="bt">fw_sim</text><text x="825" y="68" class="bs">tao_chuong_trinh.py</text><text x="825" y="83" class="bs">regprog.bin</text><text x="825" y="95" class="bs">+ dram.bin (29 MB)</text>
+</g>
+<line x1="140" y1="65" x2="158" y2="65" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<line x1="290" y1="65" x2="308" y2="65" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<line x1="440" y1="65" x2="458" y2="65" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<line x1="590" y1="65" x2="608" y2="65" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<line x1="740" y1="65" x2="758" y2="65" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<path d="M825,98 V140 H375 V188" fill="none" stroke="#0b3d91" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m3)"/>
+<text x="600" y="134" class="lb" text-anchor="middle">nhúng vào ELF (--nguon 1) hoặc chép thẻ SD thư mục nvdla/</text>
+<text x="10" y="172" class="rg">B. Trên board — mỗi lần nhận diện (~0,3 s), vitis_baremetal/src/</text>
+<rect x="10" y="190" width="130" height="66" fill="#fff" stroke="#222"/><text x="75" y="213" class="bt">Lấy khung</text><text x="75" y="230" class="bs">1920×1080 RGB</text><text x="75" y="245" class="bs">từ bộ đệm VDMA</text>
+<rect x="160" y="190" width="130" height="66" fill="#fff" stroke="#222"/><text x="225" y="213" class="bt">Tiền xử lý</text><text x="225" y="230" class="bs">thu nhỏ 320×160</text><text x="225" y="245" class="bs">lượng tử INT8</text>
+<rect x="310" y="190" width="130" height="66" fill="#e8eef8" stroke="#0b3d91"/><text x="375" y="213" class="bt">Phát lại trace</text><text x="375" y="230" class="bs">1921 ghi · 13 poll</text><text x="375" y="245" class="bs">32 chờ ngắt</text>
+<rect x="460" y="190" width="130" height="66" fill="#e8eef8" stroke="#0b3d91"/><text x="525" y="213" class="bt">NVDLA</text><text x="525" y="230" class="bs">15 lớp phần cứng</text><text x="525" y="245" class="bs">đầu ra lưới 10×5</text>
+<rect x="610" y="190" width="130" height="66" fill="#fff" stroke="#222"/><text x="675" y="213" class="bt">Giải mã YOLO</text><text x="675" y="230" class="bs">sigmoid, anchor</text><text x="675" y="245" class="bs">+ NMS (A9)</text>
+<rect x="760" y="190" width="130" height="66" fill="#fff" stroke="#222"/><text x="825" y="213" class="bt">Vẽ</text><text x="825" y="230" class="bs">khung + nhãn + OSD</text><text x="825" y="245" class="bs">lên khung ra</text>
+<line x1="140" y1="223" x2="158" y2="223" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<line x1="290" y1="223" x2="308" y2="223" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<line x1="440" y1="223" x2="458" y2="223" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<line x1="590" y1="223" x2="608" y2="223" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<line x1="740" y1="223" x2="758" y2="223" stroke="#111" stroke-width="2" marker-end="url(#m3)"/>
+<text x="450" y="285" class="lg" text-anchor="middle">Phần màu xanh = đặc thù NVDLA. Phần trắng = phần mềm C thường trên Cortex-A9.</text>
+</svg></div>
+<p class="cap"><b>Hình 2.</b> Chuỗi phần mềm: từ mô hình huấn luyện sẵn tới chạy trên board không có Linux.</p>
+<table>
+<tr><th>Thư mục / file</th><th>Nội dung</th></tr>
+<tr><td><code>Tiny_yolov2/01…05_*</code></td><td>Mô hình gốc → Caffe → calib INT8 → compiler đã vá → loadable 320×160</td></tr>
+<tr><td><code>Tiny_yolov2/06_chay_loadable_rtl/</code></td><td>Chạy loadable trong mô phỏng RTL, <code>golden.py</code> mô hình khớp bit (PASS 15/15 lớp)</td></tr>
+<tr><td><code>Tiny_yolov2/08_tiny_yolov2_coco/</code></td><td>Mô hình 2 (COCO, 80 lớp)</td></tr>
+<tr><td><code>vitis_baremetal/tools/tao_chuong_trinh.py</code></td><td>Chạy fw_sim → <code>regprog.bin</code> (lệnh + địa chỉ + tham số YOLO, có CRC) + <code>dram.bin</code></td></tr>
+<tr><td><code>vitis_baremetal/src/nvdla_play.c</code></td><td>Bộ phát lại: <code>Xil_Out32/Xil_In32</code>, poll ngắt, tự đảo nhóm ping-pong</td></tr>
+<tr><td><code>vitis_baremetal/src/yolo.c</code>, <code>video.c</code>, <code>vdma.c</code>, <code>mode.c</code>, <code>main.c</code></td><td>Tiền xử lý + giải mã; xoay bộ đệm VDMA; mode/phím; vòng lặp chính</td></tr>
+</table>
+<div class="hop"><b class="t">Ý chính cần nhớ</b>Kiểm tra đúng/sai bằng <b>CRC đầu ra</b>: chạy ảnh mẫu, CRC phải bằng golden (VOC <code>866c8557</code>, COCO <code>2786E0AA</code>).
+App tự kiểm bước này lúc khởi động. Golden này giống hệt kết quả mô phỏng RTL và kết quả trên Linux trước đây.</div>
+
+<h3 id="s17">1.7 Dùng IP trong block design: địa chỉ, DDR, clock</h3>
+<div class="fig">
+<svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="So do he thong PS va PL">
+<defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#111"/></marker>
+<marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#0b3d91"/></marker></defs>
+<rect width="900" height="420" fill="#fff"/>
+<rect x="15" y="15" width="200" height="390" fill="#f4f4f4" stroke="#222" stroke-width="1.5"/>
+<text x="115" y="38" class="bt">PS7 (Zynq)</text>
+<text x="115" y="60" class="bs">Cortex-A9: app bare-metal</text><text x="115" y="76" class="bs">DDR 512 MB · GIC · UART</text>
+<text x="115" y="96" class="bs">FCLK0 71,43 MHz (NVDLA)</text><text x="115" y="111" class="bs">FCLK1 142,86 MHz (video AXI)</text><text x="115" y="126" class="bs">FCLK2 200 MHz (RefClk)</text>
+<g class="mo"><text x="210" y="168" text-anchor="end">GP0 ▶</text><text x="210" y="228" text-anchor="end">◀ HP0</text><text x="210" y="298" text-anchor="end">◀ HP2</text><text x="210" y="368" text-anchor="end">◀ HP1</text><text x="210" y="398" text-anchor="end">IRQ_F2P ◀</text></g>
+<rect x="235" y="15" width="650" height="390" fill="none" stroke="#0b3d91" stroke-dasharray="6 4"/><text x="875" y="34" class="rg" text-anchor="end">PL</text>
+<!-- dieu khien -->
+<rect x="250" y="145" width="95" height="44" fill="#fff" stroke="#222"/><text x="297" y="163" class="bt">PC#1</text><text x="297" y="179" class="bs">AXI3→Lite</text>
+<rect x="370" y="50" width="120" height="140" fill="#fff" stroke="#222"/><text x="430" y="72" class="bt">Crossbar</text><text x="430" y="88" class="bs">5 cổng ra</text>
+<g class="mo"><text x="378" y="110">M00 NVDLA</text><text x="378" y="126">M01 VDMA</text><text x="378" y="142">M02 VTC det</text><text x="378" y="158">M03 GPIO stat</text><text x="378" y="174">M04 GPIO nút</text></g>
+<rect x="520" y="60" width="110" height="44" fill="#fff" stroke="#222"/><text x="575" y="78" class="bt">APB Bridge</text><text x="575" y="94" class="bs">AXI-Lite→APB</text>
+<rect x="660" y="50" width="210" height="110" fill="#e8eef8" stroke="#0b3d91" stroke-width="1.5"/><text x="765" y="78" class="bt">NVDLA</text><text x="765" y="96" class="bs">nvdla_axi_wrap</text><text x="765" y="111" class="bs">+ NV_nvdla_wrapper (rtl_all_2)</text><text x="765" y="130" class="bs">0x4000_0000 · 71,43 MHz</text>
+<rect x="250" y="205" width="95" height="44" fill="#fff" stroke="#222"/><text x="297" y="223" class="bt">PC#2</text><text x="297" y="239" class="bs">AXI4→AXI3</text>
+<line x1="215" y1="167" x2="248" y2="167" stroke="#0b3d91" stroke-width="2" marker-end="url(#m5)"/>
+<line x1="345" y1="167" x2="368" y2="167" stroke="#0b3d91" stroke-width="2" marker-end="url(#m5)"/>
+<line x1="490" y1="106" x2="518" y2="82" stroke="#0b3d91" stroke-width="2" marker-end="url(#m5)"/>
+<line x1="630" y1="82" x2="658" y2="82" stroke="#0b3d91" stroke-width="2" marker-end="url(#m5)"/>
+<path d="M765,160 V227 H347" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#m4)"/><text x="560" y="220" class="lb" text-anchor="middle">DMA NVDLA (DBB)</text>
+<line x1="250" y1="227" x2="217" y2="227" stroke="#111" stroke-width="2.5" marker-end="url(#m4)"/>
+<path d="M490,122 H505 V275" fill="none" stroke="#0b3d91" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m5)"/>
+<!-- video -->
+<rect x="420" y="275" width="110" height="115" fill="#fff" stroke="#222"/><text x="475" y="300" class="bt">VDMA</text><text x="475" y="317" class="bs">5 bộ đệm</text><text x="475" y="332" class="bs">0x4300_0000</text><text x="475" y="352" class="bs">S2MM ▲ (ghi)</text><text x="475" y="372" class="bs">MM2S ▼ (đọc)</text>
+<rect x="250" y="275" width="95" height="40" fill="#fff" stroke="#222"/><text x="297" y="300" class="bt">PC#3</text>
+<rect x="250" y="345" width="95" height="40" fill="#fff" stroke="#222"/><text x="297" y="370" class="bt">PC#4</text>
+<rect x="560" y="275" width="105" height="40" fill="#fff" stroke="#222"/><text x="612" y="292" class="bt">vid_in</text><text x="612" y="307" class="bs">video→AXIS</text>
+<rect x="690" y="275" width="95" height="40" fill="#fff" stroke="#222"/><text x="737" y="300" class="bt">dvi2rgb</text>
+<rect x="560" y="345" width="105" height="40" fill="#fff" stroke="#222"/><text x="612" y="362" class="bt">vid_out</text><text x="612" y="377" class="bs">+ VTC phát</text>
+<rect x="690" y="345" width="95" height="40" fill="#fff" stroke="#222"/><text x="737" y="370" class="bt">rgb2dvi</text>
+<text x="845" y="300" class="bt">HDMI IN</text><text x="845" y="370" class="bt">HDMI OUT</text>
+<line x1="808" y1="295" x2="787" y2="295" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="690" y1="295" x2="667" y2="295" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="560" y1="295" x2="532" y2="295" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="420" y1="295" x2="347" y2="295" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="250" y1="295" x2="217" y2="295" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="217" y1="365" x2="248" y2="365" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="345" y1="365" x2="418" y2="365" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="530" y1="365" x2="558" y2="365" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="665" y1="365" x2="688" y2="365" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<line x1="785" y1="365" x2="806" y2="365" stroke="#111" stroke-width="2" marker-end="url(#m4)"/>
+<text x="380" y="262" class="lg" text-anchor="middle">ngắt: NVDLA, VDMA ×2, VTC, nút → IRQ_F2P</text>
+</svg></div>
+<p class="cap"><b>Hình 3.</b> Hệ thống PS + PL (vòng 3). Xanh = đường điều khiển (CPU ghi thanh ghi qua GP0); đen = dữ liệu lớn qua các cổng HP tới DDR.</p>
+<p>Block design đầy đủ do Vivado vẽ (vòng 2, 1080p; vòng 3 thêm khối <code>axi_gpio_btn</code>):</p>
+<div class="fig"><img style="width:100%" src="../06_picture/GD3_hdmi_1080p_v2/so_do_bd_1080p.svg" alt="So do block design 1080p do Vivado ve"></div>
+<p class="cap"><b>Hình 4.</b> <code>vivado_hdmi_out/so_do_bd_1080p.svg</code> — mở file riêng để phóng to.</p>
+
+<table>
+<tr><th>Khối (instance)</th><th>Địa chỉ (CPU)</th><th>Cổng / clock</th><th>Ngắt (GIC ID)</th></tr>
+<tr><td>NVDLA CSB (<code>nvdla_0</code>)</td><td><code>0x4000_0000</code> / 256 KB</td><td>GP0 → APB; DMA → HP0; FCLK0</td><td>61</td></tr>
+<tr><td>VDMA (<code>axi_vdma_0</code>)</td><td><code>0x4300_0000</code> / 64 KB</td><td>S2MM → HP2, MM2S ← HP1; FCLK1</td><td>62 (MM2S), 63 (S2MM)</td></tr>
+<tr><td>VTC detector (<code>v_tc_det</code>)</td><td><code>0x43C1_0000</code></td><td>đo độ phân giải thật của HDMI IN</td><td>64</td></tr>
+<tr><td>GPIO trạng thái video</td><td><code>0x4120_0000</code></td><td>8 bit: khoá clock, overflow/underflow</td><td>—</td></tr>
+<tr><td>GPIO nút BTN0..3</td><td><code>0x4121_0000</code></td><td>4 bit, <b>nhấn = 1</b></td><td>65</td></tr>
+</table>
+
+<p><b>Bản đồ DDR</b> (512 MB, phần mềm tự quản lý — không có bộ cấp phát bộ nhớ):</p>
+<div class="fig">
+<svg viewBox="0 0 900 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ban do DDR">
+<rect width="900" height="170" fill="#fff"/>
+<g stroke="#222">
+<rect x="40" y="50" width="1.6" height="50" fill="#ccc"/>
+<rect x="41.6" y="50" width="203.2" height="50" fill="#f2f2f2"/>
+<rect x="244.8" y="50" width="64" height="50" fill="#d6e0f2"/>
+<rect x="308.8" y="50" width="38.4" height="50" fill="#fafafa"/>
+<rect x="347.2" y="50" width="51.2" height="50" fill="#9db3dc"/>
+<rect x="398.4" y="50" width="51.2" height="50" fill="#fafafa"/>
+<rect x="449.6" y="50" width="51.2" height="50" fill="#0b3d91"/>
+<rect x="500.8" y="50" width="358.4" height="50" fill="#fff"/>
+</g>
+<text x="143" y="80" class="bt">ELF (app)</text>
+<text x="423" y="80" class="bt" style="font-size:12px">MODEL2</text>
+<text x="475" y="80" class="bt" style="fill:#fff;font-size:12px">MODEL1</text>
+<text x="680" y="80" class="bs">trống</text>
+<text x="277" y="122" class="lb" text-anchor="middle">5 bộ đệm khung</text><text x="277" y="137" class="lg" text-anchor="middle">5 × 8 MB</text>
+<text x="327" y="40" class="lg" text-anchor="middle">dự phòng</text>
+<text x="423" y="122" class="lg" text-anchor="middle">COCO</text>
+<text x="475" y="137" class="lg" text-anchor="middle">VOC (noncache)</text>
+<g class="mo" text-anchor="middle"><text x="42" y="32">0x0010_0000</text><text x="245" y="32">0x0800_0000</text><text x="380" y="18">0x0C00_0000</text><text x="490" y="32">0x1000_0000</text><text x="555" y="122">0x1200_0000</text><text x="855" y="32">0x1FFF_FFFF</text></g>
+<text x="450" y="162" class="lg" text-anchor="middle">Dấu “JTAG” 0x4A544147 đặt ở 0x0BFF_FFF0 (vùng dự phòng) khi nạp qua JTAG — xem mục 2.3.</text>
+</svg></div>
+<p class="cap"><b>Hình 5.</b> Bản đồ DDR (vẽ theo tỉ lệ). Mỗi bộ đệm khung 1920×1080×3 byte = 6,2 MB, stride 5760 byte.</p>
+<table>
+<tr><th>Vùng</th><th>Địa chỉ</th><th>Ghi chú</th></tr>
+<tr><td>ELF</td><td><code>0x0010_0000–0x07FF_FFFF</code></td><td><code>lscript.ld</code> giới hạn ELF trong vùng này</td></tr>
+<tr><td>5 bộ đệm khung</td><td><code>0x0800_0000 + n×0x0080_0000</code>, n = 0..4</td><td>VDMA ghi (S2MM) / phát (MM2S); app xoay theo ngắt FrmCnt → hết chớp</td></tr>
+<tr><td>Dự phòng</td><td><code>0x0A80_0000–0x0BFF_FFFF</code></td><td>—</td></tr>
+<tr><td>Mô hình 2 (COCO)</td><td><code>0x0C00_0000</code> (~24,3 MB)</td><td>noncache</td></tr>
+<tr><td>Mô hình 1 (VOC)</td><td><code>0x1000_0000–0x11FF_FFFF</code></td><td>noncache; 29 MB weight + mô tả + bộ đệm trung gian</td></tr>
+</table>
+<div class="luu"><b class="t">Lưu ý — cache</b>NVDLA và VDMA đọc/ghi DDR trực tiếp, CPU thì qua cache. Vùng NVDLA để <b>noncache</b>;
+bộ đệm khung thì app phải <code>Xil_DCacheFlushRange</code> sau khi vẽ và <code>Xil_DCacheInvalidateRange</code> trước khi đọc khung mới. Quên bước này → hình rác hoặc khung vẽ không hiện.</div>
+
+<p><b>Clock:</b></p>
+<table>
+<tr><th>Clock</th><th>Tần số</th><th>Cấp cho</th></tr>
+<tr><td>FCLK0</td><td>71,43 MHz</td><td>NVDLA, GP0, crossbar, APB, GPIO, HP0 (100 MHz chưa đạt timing — để sau)</td></tr>
+<tr><td>FCLK1</td><td>142,86 MHz</td><td>VDMA, AXIS video, HP1/HP2</td></tr>
+<tr><td>FCLK2 (RefClk)</td><td>200 MHz</td><td>IDELAYCTRL của dvi2rgb</td></tr>
+<tr><td>Pixel / serial</td><td>148,5 / 742,5 MHz</td><td>1080p60: pixel từ HDMI IN (dvi2rgb) và clk_wiz (rgb2dvi). 742,5 MHz vượt spec IO speed -1 → đã waive 23 vi phạm Min Period (giống overlay PYNQ)</td></tr>
+</table>
+<p class="ghi">Timing vòng 3: WNS +0,161 ns (NVDLA), đường găng là PDP <code>u_cal1d</code> 18 mức logic.</p>
+</div>
+
+<!-- ======================= PHAN 2 ======================= -->
+<div class="trang" id="p2">
+<h2>Phần 2 — Lab: HDMI IN → NVDLA → HDMI OUT 1080p60 (bare-metal)</h2>
+<p>Mục tiêu: tự dựng/mở lại phần cứng, build app, nạp lên board, thấy khung nhận diện trên màn hình và đổi được mô hình/nhãn.
+Làm đúng thứ tự. Mỗi bước có <b>“Kết quả mong đợi”</b> để tự kiểm.</p>
+
+<h3 id="s21">2.1 Chuẩn bị phần cứng</h3>
+<div class="fig">
+<svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="So do noi day board">
+<defs><marker id="m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#111"/></marker></defs>
+<rect width="900" height="300" fill="#fff"/>
+<rect x="310" y="40" width="280" height="220" rx="6" fill="#f4f4f4" stroke="#222" stroke-width="1.5"/>
+<text x="450" y="70" class="bt">PYNQ-Z2</text>
+<text x="450" y="95" class="bs">Jumper BOOT: JTAG (thử) / SD (chạy độc lập)</text>
+<text x="450" y="113" class="bs">Jumper nguồn: REG (adapter)</text>
+<text x="450" y="131" class="bs">Thẻ microSD (FAT32)</text>
+<rect x="370" y="190" width="160" height="40" fill="#fff" stroke="#0b3d91"/><text x="450" y="207" class="bt" style="font-size:12px">BTN0 BTN1 BTN2 BTN3</text><text x="450" y="223" class="bs">reset · m · l · (dự phòng)</text>
+<rect x="20" y="50" width="170" height="60" fill="#fff" stroke="#222"/><text x="105" y="75" class="bt">Laptop</text><text x="105" y="93" class="bs">Win+P Duplicate, 1080p60</text>
+<rect x="710" y="50" width="170" height="60" fill="#fff" stroke="#222"/><text x="795" y="75" class="bt">Màn hình</text><text x="795" y="93" class="bs">HDMI, 1920×1080</text>
+<rect x="20" y="170" width="170" height="60" fill="#fff" stroke="#222"/><text x="105" y="195" class="bt">PC (Vivado/Vitis)</text><text x="105" y="213" class="bs">terminal 115200 8N1</text>
+<rect x="710" y="170" width="170" height="60" fill="#fff" stroke="#222"/><text x="795" y="195" class="bt">Adapter 12 V</text><text x="795" y="213" class="bs">cổng nguồn tròn</text>
+<line x1="190" y1="80" x2="308" y2="80" stroke="#111" stroke-width="2" marker-end="url(#m6)"/><text x="250" y="72" class="lb" text-anchor="middle">HDMI → IN</text>
+<line x1="590" y1="80" x2="708" y2="80" stroke="#111" stroke-width="2" marker-end="url(#m6)"/><text x="650" y="72" class="lb" text-anchor="middle">OUT → HDMI</text>
+<line x1="190" y1="200" x2="308" y2="200" stroke="#0b3d91" stroke-width="2"/><text x="250" y="192" class="lb" text-anchor="middle">USB PROG/UART</text>
+<line x1="708" y1="200" x2="592" y2="200" stroke="#111" stroke-width="2" marker-end="url(#m6)"/><text x="650" y="192" class="lb" text-anchor="middle">12 V</text>
+<text x="450" y="285" class="lg" text-anchor="middle">Sơ đồ nối dây (không theo vị trí thật trên board — xem nhãn in cạnh mỗi cổng HDMI).</text>
+</svg></div>
+<p class="cap"><b>Hình 6.</b> Nối dây cho lab.</p>
+<table>
+<tr><th>Thiết bị</th><th>Cách đặt</th><th>Lý do</th></tr>
+<tr><td>Nguồn</td><td>Adapter <b>12 V</b>, jumper nguồn ở <b>REG</b></td><td>Chỉ cấp USB thì board từng tự reset (sụt áp khi PL chạy)</td></tr>
+<tr><td>Jumper BOOT</td><td><b>JTAG</b> khi đang thử bằng Vitis; <b>SD</b> khi chạy BOOT.BIN độc lập</td><td>Chế độ boot đọc lúc bật nguồn/reset</td></tr>
+<tr><td>USB micro-B (PROG/UART)</td><td>Nối PC; mở terminal cổng COM của board, <b>115200 8N1</b></td><td>Nạp JTAG + đọc log UART + gõ phím m/l/r</td></tr>
+<tr><td>HDMI IN</td><td>Laptop → cổng HDMI IN của board</td><td>Nguồn video (EDID của board chỉ báo các mode 60 Hz)</td></tr>
+<tr><td>HDMI OUT</td><td>Board → màn hình</td><td>Xem kết quả</td></tr>
+<tr><td>Thẻ microSD</td><td>FAT32, chép <code>BOOT.BIN</code> (+ thư mục <code>nvdla/</code> nếu dùng bản thẻ SD)</td><td>Boot độc lập</td></tr>
+</table>
+<ul class="tick"><li>Board tắt nguồn khi cắm/rút jumper.</li><li>Biết số cổng COM của board (Device Manager → Ports).</li><li>Ổ D (nơi chứa project) đã cắm và nhận.</li></ul>
+
+<h3 id="s22">2.2 Vivado 2026.1: block design, bitstream, XSA</h3>
+<p><b>Cách 1 — mở project có sẵn</b> (nhanh, nên làm lần đầu):</p>
+<ol class="buoc">
+<li>Mở Vivado 2026.1 (<code>D:\AMD\2026.1\Vivado\bin\vivado.bat</code>) → <i>Open Project</i> → <code>D:\NVDLA_data\vivado_hdmi_v3_1080p_nv71.4\nvdla_hdmi_v3.xpr</code>.</li>
+<li><i>Open Block Design</i>: tìm lần lượt các khối ở Hình 3 — <code>processing_system7_0</code>, crossbar, <code>axi_apb_bridge</code>, <code>nvdla_0</code>, <code>axi_vdma_0</code>, <code>dvi2rgb</code>, <code>rgb2dvi</code>, <code>v_tc</code>, <code>axi_gpio_btn</code>.</li>
+<li>Mở tab <i>Address Editor</i>: đối chiếu với bảng địa chỉ mục 1.7. Mở PS7 → <i>Clock Configuration</i>: FCLK0 ≈ 71,43 MHz, FCLK1 ≈ 142,86 MHz, FCLK2 200 MHz.</li>
+<li>Nếu có sửa: <i>Generate Bitstream</i> (synth + impl, khoảng 1 giờ trở lên). Xem <i>Report Timing Summary</i>: WNS ≥ 0, chỉ còn 23 vi phạm Min Period ở SERDES HDMI (đã waive).</li>
+<li><i>File → Export → Export Hardware</i> → <b>Include bitstream</b> → lưu <code>.xsa</code>.</li>
+</ol>
+<p><b>Kết quả mong đợi:</b> LUT ~86%, WNS dương. Bản tham chiếu sẵn: <code>vivado_hdmi_out/v3_1080p60_btn/nvdla_hdmi_v3.xsa</code> (+ <code>BANG_DIA_CHI_V3.md</code>, <code>timing_impl.txt</code>, <code>util_impl.txt</code>).</p>
+<p><b>Cách 2 — dựng lại từ Tcl</b> (khi project hỏng hoặc muốn hiểu cách BD được tạo):</p>
+<pre>cmd //c "D:\\AMD\\2026.1\\Vivado\\bin\\vivado.bat -mode batch -nojournal -source C:\\Users\\nguye\\Desktop\\NVDLA\\src_v01\\IP_SYSTEM_nvdla_axi_wrap_custom\\tcl\\tao_bd_nvdla_hdmi_v3.tcl -tclargs 1080 71.4 1 Performance_Explore 60"</pre>
+<p>Tham số: độ phân giải (720|1080) · MHz NVDLA · chạy impl (0|1) · chiến lược impl · FPS. Project sinh ra ở <code>D:/NVDLA_data/vivado_hdmi_v3_1080p_nv71.4</code>.
+Sau impl chạy thêm <code>sua_timing_v3.tcl &lt;thư mục project&gt;</code> (phys_opt sau route để WNS dương); bị ngắt giữa chừng thì <code>tiep_impl_v3.tcl</code>.
+Script <code>tao_bd_nvdla_hdmi_v2.tcl</code> là bản vòng 2 (chưa có nút, VDMA 3 bộ đệm) — đọc để so sánh, không dùng để build bản hiện tại.</p>
+<div class="luu"><b class="t">Lưu ý</b>Không sửa <code>pynqz2_demo01/</code> (project thử nghiệm riêng, không thuộc bản nộp). Kết quả synth/impl lớn để trên ổ D. Dựng lại sẽ <b>ghi đè</b> project cùng tên trên D — đổi tham số hoặc chép dự phòng trước.</div>
+
+<h3 id="s23">2.3 Vitis 2026.1: build, nạp JTAG, BOOT.BIN</h3>
+<ol class="buoc">
+<li><b>Build bằng dòng lệnh</b> (Git Bash, không cần mở GUI). Script <b>xoá rồi tạo lại</b> workspace:
+<pre>D:/AMD/2026.1/Vitis/bin/vitis.bat -s 'C:\Users\nguye\Desktop\NVDLA\vitis_baremetal\vitis\tao_vitis.py' \
+  --xsa 'C:\Users\nguye\Desktop\NVDLA\vivado_hdmi_out\v3_1080p60_btn\nvdla_hdmi_v3.xsa' \
+  --ws 'D:\NVDLA_data\vitis_ws_v3' --nguon 1 \
+  --define FRAME_W:1920u --define FRAME_H:1080u</pre>
+Script làm: platform standalone <code>ps7_cortexa9_0</code> + FSBL + xilffs → app <code>nvdla_hdmi</code> từ <code>vitis_baremetal/src/</code> → sửa <code>lscript.ld</code> → build → <code>BOOT.BIN</code>.
+<code>--nguon 1</code> = nhúng cả 2 mô hình vào ELF (không cần thẻ chứa mô hình); <code>--nguon 0</code> = đọc mô hình từ thư mục <code>nvdla/</code>, <code>nvdla2/</code> trên thẻ SD.</li>
+<li><b>Kiểm kết quả</b> ở <code>D:\NVDLA_data\vitis_ws_v3\ket_qua\</code>: <code>BOOT.BIN</code>, <code>nvdla_hdmi.elf</code>, <code>fsbl.elf</code>, <code>nvdla_hdmi_v3.bit</code>, <code>ps7_init.tcl</code>, <code>boot.bif</code>.</li>
+<li><b>Nạp qua JTAG</b> (jumper JTAG, board bật, terminal UART đã mở):
+<pre>D:/AMD/2026.1/Vitis/bin/xsdb.bat C:/Users/nguye/Desktop/NVDLA/vitis_baremetal/vitis/jtag_chay.tcl D:/NVDLA_data/vitis_ws_v3/ket_qua 1 - 1</pre>
+Bốn tham số: <code>ket_qua</code> · <code>nguon</code> (phải khớp lúc build: 0 thẻ SD, 1 nhúng, 2 nạp mô hình qua JTAG) · thư mục thẻ (chỉ dùng cho chế độ 2) · <b><code>nap_bit</code></b>.
+<ul><li><code>nap_bit = 1</code>: reset hệ thống + nạp bitstream + <code>ps7_init</code> + ELF. Dùng lần đầu, sau khi mất nguồn, hoặc khi đổi bitstream.</li>
+<li><code>nap_bit = 0</code>: <b>chỉ nạp lại app</b>. Dùng khi chỉ sửa code C — HDMI không bị ngắt, laptop không đổi chế độ hiển thị.</li></ul>
+ELF nhúng ~30 MB nên nạp JTAG mất khoảng 1 phút.</li>
+<li><b>Tạo thẻ SD chạy độc lập:</b> format thẻ FAT32 → chép <code>BOOT.BIN</code> vào <b>gốc thẻ</b>
+(bản cuối đã kiểm: <code>D:\NVDLA_data\boot_v4\xsa_v3_cuoi\BOOT.BIN</code>). Nếu build <code>--nguon 0</code> thì chép thêm thư mục <code>nvdla\</code> (và <code>nvdla2\</code>) từ <code>D:\NVDLA_data\baremetal_prog\the_sd\</code>.
+Tắt nguồn → jumper <b>SD</b> → bật nguồn.</li>
+</ol>
+<p><b>Kết quả mong đợi trên UART</b> (rút gọn):</p>
+<pre>NVDLA HW_VERSION = 0x00303031 (mong doi 0x00303031)
+Tu kiem NVDLA (input mau): PASS, ... CRC output 866c8557 (golden 866c8557)
+VDMA 1920x1080, ... 5 bo dem
+khung ...: NVDLA ... ms, ... person ...</pre>
+<div class="luu"><b class="t">Lưu ý — reset khi nạp JTAG</b><code>jtag_chay.tcl</code> ghi dấu <code>"JTAG"</code> (0x4A544147) vào <code>0x0BFF_FFF0</code>. App thấy dấu này thì BTN0/<code>r</code> chỉ <b>reset PL</b> (qua <code>FPGA_RST_CTRL</code>) rồi khởi tạo lại,
+vì reset toàn PS khi chạy JTAG sẽ làm mất app. Khi boot từ thẻ SD, BTN0 reset toàn hệ thống và board tự nạp lại từ thẻ.
+NVDLA không có reset mềm: đổi app lúc NVDLA đang chạy thì nạp lại với <code>nap_bit = 1</code>.</div>
+
+<h3 id="s24">2.4 Chạy và đọc màn hình</h3>
+<ol class="buoc">
+<li>Trên laptop: <b>Win+P → Duplicate</b>; Settings → Display: <b>1920×1080</b>, Advanced display: <b>60 Hz</b>.</li>
+<li>Mở một ảnh/video có người, chó hoặc ô tô toàn màn hình laptop.</li>
+<li>Nhìn màn hình nối HDMI OUT: hình laptop + khung màu quanh đối tượng + nhãn <code>lớp điểm</code> + 3 dòng OSD ở góc trên-trái.</li>
+<li>Thử phím trên terminal UART và nút trên board (bảng dưới). Mỗi lần đổi, dòng OSD tương ứng đổi theo.</li>
+</ol>
+<div class="fig"><img src="../06_picture/GD4_v3_v4_osd_2mohinh/coco_person_dog.png" alt="Ket qua chay COCO: person 0.92, dog 0.77"></div>
+<p class="cap"><b>Hình 7.</b> Ảnh chụp bộ đệm HDMI OUT: mô hình 2 (COCO), nhãn “all”, nhận ra person 0,92 và dog 0,77 (con ngựa không thuộc 3 nhãn nên không vẽ).</p>
+<table>
+<tr><th>Dòng OSD</th><th>Ví dụ</th><th>Ý nghĩa</th></tr>
+<tr><td>1</td><td><code>MODEL2 Tiny-YOLOv2 COCO 320x160 INT8 | NVDLA nv_small 71MHz</code></td><td>Mô hình đang chạy</td></tr>
+<tr><td>2</td><td><code>LABEL all: person + car + dog</code></td><td>Nhãn đang lọc</td></tr>
+<tr><td>3</td><td><code>video .. fps | NVDLA .. ms | chu ky .. ms (../s) | N doi tuong</code></td><td>Tốc độ video ra; thời gian NVDLA; thời gian cả vòng nhận diện (chép + tiền xử lý + NVDLA + giải mã); số đối tượng</td></tr>
+</table>
+<table>
+<tr><th>Phím UART</th><th>Nút</th><th>Chức năng</th></tr>
+<tr><td><code>m</code></td><td>BTN1</td><td>Đổi mô hình: <b>VOC → COCO → TẮT</b> (TẮT = NVDLA nghỉ, chỉ video, ~60 fps)</td></tr>
+<tr><td><code>l</code></td><td>BTN2</td><td>Đổi nhãn: <b>person → car → dog → cả 3</b></td></tr>
+<tr><td><code>r</code></td><td>BTN0</td><td>Reset hệ thống</td></tr>
+<tr><td><code>s</code> / <code>t</code></td><td>—</td><td>Lưu khung đang hiện (bản thẻ SD) / chạy lại tự kiểm CRC</td></tr>
+</table>
+<div class="fig">
+<svg viewBox="0 0 900 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Video 60 fps va NVDLA chay song song">
+<rect width="900" height="150" fill="#fff"/>
+<text x="10" y="35" class="rg">Video</text><text x="10" y="50" class="lg">~60 khung/s</text>
+<g fill="#d6e0f2" stroke="#0b3d91" stroke-width=".6">
+<rect x="110" y="22" width="12" height="28"/><rect x="126" y="22" width="12" height="28"/><rect x="142" y="22" width="12" height="28"/><rect x="158" y="22" width="12" height="28"/><rect x="174" y="22" width="12" height="28"/><rect x="190" y="22" width="12" height="28"/><rect x="206" y="22" width="12" height="28"/><rect x="222" y="22" width="12" height="28"/><rect x="238" y="22" width="12" height="28"/><rect x="254" y="22" width="12" height="28"/><rect x="270" y="22" width="12" height="28"/><rect x="286" y="22" width="12" height="28"/><rect x="302" y="22" width="12" height="28"/><rect x="318" y="22" width="12" height="28"/><rect x="334" y="22" width="12" height="28"/><rect x="350" y="22" width="12" height="28"/><rect x="366" y="22" width="12" height="28"/><rect x="382" y="22" width="12" height="28"/><rect x="398" y="22" width="12" height="28"/><rect x="414" y="22" width="12" height="28"/><rect x="430" y="22" width="12" height="28"/><rect x="446" y="22" width="12" height="28"/><rect x="462" y="22" width="12" height="28"/><rect x="478" y="22" width="12" height="28"/><rect x="494" y="22" width="12" height="28"/><rect x="510" y="22" width="12" height="28"/><rect x="526" y="22" width="12" height="28"/><rect x="542" y="22" width="12" height="28"/><rect x="558" y="22" width="12" height="28"/><rect x="574" y="22" width="12" height="28"/><rect x="590" y="22" width="12" height="28"/><rect x="606" y="22" width="12" height="28"/><rect x="622" y="22" width="12" height="28"/><rect x="638" y="22" width="12" height="28"/><rect x="654" y="22" width="12" height="28"/><rect x="670" y="22" width="12" height="28"/><rect x="686" y="22" width="12" height="28"/><rect x="702" y="22" width="12" height="28"/><rect x="718" y="22" width="12" height="28"/><rect x="734" y="22" width="12" height="28"/><rect x="750" y="22" width="12" height="28"/><rect x="766" y="22" width="12" height="28"/><rect x="782" y="22" width="12" height="28"/><rect x="798" y="22" width="12" height="28"/><rect x="814" y="22" width="12" height="28"/><rect x="830" y="22" width="12" height="28"/><rect x="846" y="22" width="12" height="28"/><rect x="862" y="22" width="12" height="28"/>
+</g>
+<text x="10" y="90" class="rg">NVDLA</text><text x="10" y="105" class="lg">~3 lần/s</text>
+<g stroke="#0b3d91"><rect x="110" y="75" width="250" height="30" fill="#0b3d91"/><rect x="366" y="75" width="250" height="30" fill="#0b3d91"/><rect x="622" y="75" width="250" height="30" fill="#0b3d91"/></g>
+<g class="so"><text x="235" y="95">lần nhận diện 1 (~0,3 s)</text><text x="491" y="95">lần 2</text><text x="747" y="95">lần 3</text></g>
+<text x="450" y="135" class="lg" text-anchor="middle">Mỗi khung video ra đều được vẽ kết quả mới nhất; chưa có kết quả mới thì giữ kết quả cũ tối đa 0,5 s (chống chớp).</text>
+</svg></div>
+<p class="cap"><b>Hình 8.</b> Video và NVDLA chạy song song: video không phải chờ NVDLA.</p>
+
+<h3 id="s25">2.5 Lỗi thường gặp</h3>
+<table>
+<tr><th>Hiện tượng</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr>
+<tr><td>Nạp lại xong laptop mất hình / đổi độ phân giải</td><td>Nạp bitstream reset dvi2rgb → laptop thấy như rút/cắm HDMI</td><td>Chỉ sửa C thì dùng <code>jtag_chay.tcl … 0</code> (tham số 4 = 0). Nếu đã mất: Win+P chọn lại Duplicate, đặt lại 1920×1080 60 Hz</td></tr>
+<tr><td>UART báo VTC = 0 (độ phân giải đo được 0×0), màn hình đen</td><td>Chưa có tín hiệu HDMI IN: laptop chưa xuất, cáp lỏng, sai mode (không phải 60 Hz)</td><td>Kiểm cáp + Win+P Duplicate + 1080p60; đọc GPIO trạng thái <code>0x4120_0000</code>: bit0/bit1 = khoá clock dvi2rgb</td></tr>
+<tr><td>Ghi/build lỗi “no space”, chép BOOT.BIN lỗi</td><td>Thẻ SD hoặc ổ đầy</td><td>Xoá file cũ trên thẻ (BOOT.BIN nhúng ~33 MB); ổ C sắp đầy → để workspace/project trên ổ D</td></tr>
+<tr><td>Vivado/Vitis báo không tìm thấy file trên <code>D:\</code>, build dừng giữa chừng</td><td>Ổ D (USB) bị rớt</td><td>Cắm lại, kiểm tra ổ có trong Explorer; tắt Vitis/Vivado, mở lại; impl bị ngắt thì <code>tiep_impl_v3.tcl</code></td></tr>
+<tr><td>Board tự khởi động lại khi NVDLA chạy</td><td>Cấp nguồn qua USB không đủ dòng</td><td>Dùng adapter 12 V, jumper nguồn REG</td></tr>
+<tr><td><code>HW_VERSION = 0</code> / treo khi tự kiểm</td><td>Sai bitstream, NVDLA chưa có clock/reset, thiếu <code>ps7_init</code></td><td>Nạp lại với tham số 4 = 1</td></tr>
+<tr><td>Tự kiểm FAIL CRC</td><td><code>dram.bin</code> và <code>regprog.bin</code> không cùng lần sinh; vùng NVDLA bị cache</td><td>Chép lại cả bộ file mô hình; kiểm vùng noncache</td></tr>
+<tr><td>Vitis: <code>Error in generating Processor List</code></td><td>Đường dẫn XSA dùng <code>/</code></td><td>Dùng <code>\</code> trong <code>--xsa</code></td></tr>
+<tr><td>Vitis: không xoá được <code>.lock</code></td><td>Còn <code>vitis-server</code> (java.exe) chạy</td><td>Tắt tiến trình đó hoặc đổi <code>--ws</code></td></tr>
+<tr><td>Màu sai (xanh ↔ đỏ)</td><td>Thứ tự byte màu của dvi2rgb là R, B, G</td><td>Kiểm <code>PIX_R/G/B</code> trong <code>src/config.h</code></td></tr>
+</table>
+</div>
+
+<div class="trang">
+<h3 id="s26">2.6 Bài tập và câu hỏi kiểm tra</h3>
+<p><b>Bài tập thực hành</b> (làm theo thứ tự, ghi kết quả vào sổ):</p>
+<ol class="buoc">
+<li>Đọc <code>HW_VERSION</code> bằng xsdb khi board đang chạy: <code>mrd 0x40000000</code>. Ghi giá trị và giải thích tại sao bằng 0x00303031.</li>
+<li>Trong Vivado, đổi nhìn Address Editor; vẽ lại tay Hình 3 kèm địa chỉ. So sánh với <code>BANG_DIA_CHI_V3.md</code>.</li>
+<li>Chạy board ở 3 chế độ m (VOC, COCO, TẮT). Ghi 3 số ở dòng OSD 3 cho mỗi chế độ. Giải thích vì sao fps video ở chế độ TẮT cao nhất.</li>
+<li>Mở <code>vitis_baremetal/src/mode.c</code>: tìm bảng mode/nhãn. Thêm nhãn thứ 4 (vd. <code>cat</code>) cho mô hình COCO, build, nạp với tham số 4 = 0. (Lưu ý: yêu cầu dự án chỉ 3 nhãn — bài này làm trên bản nháp, không đưa vào bản nộp.)</li>
+<li>Đọc <code>THU_NHO_rtl_all_2.md</code>, chọn 1 bước (B1…B5): mở file RTL tương ứng, tìm đoạn <code>`ifndef NVDLA_ASIC</code> và giải thích tie-off làm gì.</li>
+<li>Tính thử: bộ đệm 1080p cần bao nhiêu byte? 5 bộ đệm chiếm vùng địa chỉ nào? Đối chiếu Hình 5.</li>
+</ol>
+
+<p><b>Câu hỏi kiểm tra hiểu bài</b> (bấm để xem đáp án sau khi tự trả lời):</p>
+<details><summary>1. NVDLA khác CPU ở điểm nào? Ai ra lệnh cho NVDLA?</summary>
+NVDLA không chạy chương trình; CPU ghi thanh ghi cấu hình qua CSB, bật enable, rồi chờ ngắt. NVDLA tự đọc/ghi DDR bằng DMA qua MCIF.</details>
+<details><summary>2. Kể thứ tự các khối dữ liệu đi qua trong một lớp conv có leaky ReLU.</summary>
+DDR → MCIF → CDMA → CBUF → CSC → CMAC → CACC → SDP → MCIF → DDR (rồi PDP nếu có maxpool).</details>
+<details><summary>3. Vì sao cắt được CDP và PDP avg/min? Hệ quả khi đổi mô hình?</summary>
+Tiny-YOLOv2 không có LRN, chỉ có maxpool. Mô hình mới có LRN/avg pool sẽ treo hoặc sai trên bản FPGA → phải kiểm loadable trước khi dùng.</details>
+<details><summary>4. Vì sao wrapper đổi địa chỉ 64→32 bit và ID 8→6 bit?</summary>
+DDR PYNQ-Z2 dưới 4 GB; cổng HP của PS7 có ID 6 bit và AXI Protocol Converter cần ID hai phía bằng nhau; MCIF chỉ dùng 4 bit ID thấp.</details>
+<details><summary>5. “Phát lại trace” là gì, tại sao dùng được?</summary>
+Chạy firmware KMD thật trên PC, ghi lại mọi lệnh ghi/poll/chờ ngắt; board lặp lại đúng chuỗi đó. Dùng được vì địa chỉ weight, đầu vào, đầu ra cố định; mỗi khung chỉ thay dữ liệu đầu vào.</details>
+<details><summary>6. Làm sao biết NVDLA trên board tính đúng?</summary>
+Tự kiểm lúc khởi động: chạy input mẫu, so CRC đầu ra với golden (VOC 866c8557, COCO 2786E0AA) — trùng với mô phỏng RTL.</details>
+<details><summary>7. Khi nào dùng tham số 4 = 0 của <code>jtag_chay.tcl</code>? Khi nào bắt buộc = 1?</summary>
+= 0 khi chỉ đổi app, bitstream không đổi (giữ HDMI, laptop không mất hình). = 1 lần đầu, sau mất nguồn, khi đổi bitstream, hoặc khi NVDLA đang chạy dở (không có reset mềm).</details>
+<details><summary>8. Vì sao vùng NVDLA trong DDR phải noncache, còn bộ đệm khung thì phải flush/invalidate?</summary>
+NVDLA/VDMA truy cập DDR trực tiếp, không qua cache của A9. Không đồng bộ cache → CPU đọc dữ liệu cũ hoặc NVDLA/VDMA đọc dữ liệu CPU chưa ghi xuống DDR.</details>
+<details><summary>9. Vì sao video 60 fps trong khi NVDLA chỉ ~3 lần/s?</summary>
+VDMA chép/phát video độc lập bằng phần cứng; CPU chỉ vẽ kết quả mới nhất lên mỗi khung ra. Có 5 bộ đệm, xoay theo ngắt FrmCnt nên không chớp.</details>
+<details><summary>10. Vì sao đầu vào mô hình là 320×160 mà không phải 416×416?</summary>
+Compiler NVDLA chưa hỗ trợ tách weight/data cho lớp 1024 kênh → lớp đó phải nằm trọn CBUF 128 KB → lưới tối đa ~56 ô; 320×160 cho lưới 10×5 = 50 ô.</details>
+<details><summary>11. Board tự reset khi NVDLA bắt đầu chạy. Kiểm tra gì đầu tiên?</summary>
+Nguồn: dùng adapter 12 V, jumper nguồn REG (không cấp qua USB).</details>
+<details><summary>12. BTN0 khi boot từ thẻ SD và khi nạp JTAG khác nhau thế nào?</summary>
+Thẻ SD: reset toàn hệ thống (PSS_RST_CTRL), BootROM nạp lại từ thẻ. JTAG: app thấy dấu "JTAG" ở 0x0BFF_FFF0 → chỉ reset PL (FPGA_RST_CTRL) rồi khởi tạo lại, để không mất app.</details>
+
+<h3>Đọc thêm</h3>
+<ul>
+<li><a href="../Reports/BAO_CAO_THIET_KE_NHOM_8.html">Báo cáo thiết kế Nhóm 8</a> — đặc tả, tài nguyên, kiểm thử.</li>
+<li><a href="../Reports/BAO_CAO_THIET_KE_NHOM_8.html#m3">Báo cáo thiết kế Nhóm 8, mục 3 và 5</a> — sơ đồ khối và đấu nối chi tiết.</li>
+<li><code>vitis_baremetal/HUONG_DAN_VITIS.md</code> — chi tiết app bare-metal, định dạng file mô hình.</li>
+<li><code>vivado_hdmi_out/v3_1080p60_btn/BANG_DIA_CHI_V3.md</code> — địa chỉ, ngắt, nút, timing.</li>
+<li><code>kiem_thu/HUONG_DAN_KIEM_THU.md</code> — chạy trace test NVIDIA trên xsim.</li>
+<li><code>TIEN_DO.md</code> — tiến độ và quyết định mới nhất.</li>
+</ul>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,3 @@
+Ban script da dung tao XSA v3 cuoi (2026-11-19). Da doi duong dan sang TUONG DOI trong FINAL_PROJECT_JETKING
+(project ra 03_vivado/goc_v3_<RES>p_nv<NV_MHZ>, khong dung 03_vivado/project). Chi de doi chieu; build chinh: ../tao_project_vivado.tcl.
+sua_timing_v3.tcl / tiep_impl_v3.tcl nhan <PRJ_DIR> lam tham so.

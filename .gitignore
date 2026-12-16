@@ -1,0 +1,20 @@
+# Local visualization work and editor settings
+/.archify/
+/.ppt-master-build/
+/.vscode/
+
+# Generated Vivado and Vitis workspaces
+/03_vivado/
+/04_vitis/
+/.Xil/
+*.jou
+
+# Temporary Office files and local credentials
+~$*
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
